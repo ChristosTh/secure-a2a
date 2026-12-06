@@ -1,5 +1,5 @@
 <!-- Short comment for https://github.com/a2aproject/A2A/issues/1988, posted AFTER the PR is open.
-     Replace #PPPP with the PR's number and #2578 with the signing issue's number. -->
+     Replace #PPPP with the PR number. Signing issue #2578 is filled in. -->
 
 I opened #PPPP with spec text for the SSRF part of this epic (§13.2):
 
