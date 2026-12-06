@@ -1,0 +1,60 @@
+From 9a6cc90a40d58fd9eabf1467ffc5fc680e31fa53 Mon Sep 17 00:00:00 2001
+From: Christos Theofanous <92111197+ChristosTh@users.noreply.github.com>
+Date: Sun, 6 Dec 2026 19:58:29 +0100
+Subject: [PATCH] docs(spec): strengthen push notification SSRF guidance
+
+Section 13.2 lists only IPv4 private ranges. Add the missing IPv4/IPv6
+ranges and IPv4-mapped forms, call out the cloud metadata address,
+require checking the resolved address (DNS rebinding), not following
+redirects and capping response size, and describe accepting only
+webhook URLs registered for an already-established client identity.
+
+Part of #1988.
+---
+ .github/actions/spelling/allow.txt | 2 ++
+ docs/specification.md              | 8 ++++++--
+ 2 files changed, 8 insertions(+), 2 deletions(-)
+
+diff --git a/.github/actions/spelling/allow.txt b/.github/actions/spelling/allow.txt
+index 4053e2f..4679e09 100644
+--- a/.github/actions/spelling/allow.txt
++++ b/.github/actions/spelling/allow.txt
+@@ -240,6 +240,7 @@ fafd
+ fdebd
+ ffbb
+ fff
++ffff
+ ffffde
+ ffffff
+ firewalls
+@@ -359,6 +360,7 @@ pyupgrade
+ quilzo
+ qwq
+ rcm
++rebinding
+ regen
+ repomapr
+ reportgen
+diff --git a/docs/specification.md b/docs/specification.md
+index 213a988..d4b276f 100644
+--- a/docs/specification.md
++++ b/docs/specification.md
+@@ -3117,9 +3117,13 @@ When implementing push notifications, both agents (as webhook callers) and clien
+ - Agents **SHOULD** implement retry logic with exponential backoff for failed deliveries
+ - Agents **MAY** stop attempting delivery after a configured number of consecutive failures
+ - Agents **SHOULD** validate webhook URLs to prevent SSRF (Server-Side Request Forgery) attacks:
+-    - Reject private IP ranges (127.0.0.0/8, 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16)
+-    - Reject localhost and link-local addresses
++    - Reject private IP ranges (127.0.0.0/8, 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 100.64.0.0/10, fc00::/7)
++    - Reject unspecified, localhost and link-local addresses (0.0.0.0/8, ::, ::1, 169.254.0.0/16, fe80::/10), including IPv4-mapped IPv6 forms of all rejected IPv4 addresses (e.g., ::ffff:127.0.0.1). The link-local range includes cloud instance metadata endpoints such as 169.254.169.254
++    - Apply these checks to the IP address actually connected to, after DNS resolution, rather than only to the hostname in the URL; otherwise a hostname that resolves to an internal address (including through DNS rebinding between validation and connection) bypasses the check
++    - Not follow HTTP redirects from webhook endpoints, or apply the same checks to every redirect target
++    - Limit the size of webhook responses that are read
+     - Implement URL allowlists where appropriate
++- Where the client's identity is established before the task (for example a registered OAuth client, a mutual TLS client certificate, or a pre-shared public key), agents **SHOULD** consider accepting only webhook URLs that were registered for that identity beforehand, instead of arbitrary URLs supplied with each configuration. This removes the SSRF exposure of client-supplied URLs instead of filtering it
+ 
+ **Client (Webhook Receiver) Requirements:**
+ 
+-- 
+2.51.0.windows.2
+
