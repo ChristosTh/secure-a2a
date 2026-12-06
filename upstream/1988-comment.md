@@ -1,7 +1,7 @@
 <!-- Short comment for https://github.com/a2aproject/A2A/issues/1988, posted AFTER the PR is open.
-     Replace #PPPP with the PR number. Signing issue #2578 is filled in. -->
+     PR #2579 and signing issue #2578 are filled in. -->
 
-I opened #PPPP with spec text for the SSRF part of this epic (§13.2):
+I opened #2579 with spec text for the SSRF part of this epic (§13.2):
 
 - the missing IPv4/IPv6 ranges and the cloud metadata address;
 - checking the resolved IP at connect time (DNS rebinding);
