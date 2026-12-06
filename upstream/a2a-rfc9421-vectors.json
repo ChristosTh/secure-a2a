@@ -1,0 +1,87 @@
+{
+  "description": "A2A message signing on RFC 9421 + Ed25519 with recipient binding, signed responses and request-response binding. Published test keys only; never use them for a real agent.",
+  "keys": {
+    "alice-key": {
+      "note": "RFC 9421 B.1.4 test-key-ed25519",
+      "publicKeyRaw": "JrQLj5P/89iXES9+vFgrIy29clF9CC/oPPsw3c5D0bs="
+    },
+    "bob-key": {
+      "note": "Ed25519 seed of 32 bytes 0x01",
+      "publicKeyRaw": "iojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1w="
+    },
+    "mallory-key": {
+      "note": "Ed25519 seed of 32 bytes 0x02",
+      "publicKeyRaw": "gTl3Dqh9F19Wo1Rmw0x+zMuNipG07jeiXfYPW4/Js5Q="
+    }
+  },
+  "request": {
+    "method": "POST",
+    "authority": "bob.example",
+    "path": "/a2a",
+    "body": "{\"jsonrpc\":\"2.0\",\"id\":\"1\",\"method\":\"SendMessage\",\"params\":{\"message\":{\"messageId\":\"m-1\",\"role\":\"ROLE_USER\",\"parts\":[{\"text\":\"Please cancel Friday.\"}]}}}",
+    "headers": {
+      "Content-Digest": "sha-256=:Of0lDMMbU5OcdOdEV2WrKkIrVEXvNt4IWCerfgiO468=:",
+      "Signature-Input": "a2a=(\"@method\" \"@authority\" \"@path\" \"content-digest\");created=1790000000;nonce=\"bm9uY2UtcmVxdWVzdC0wMDE\";keyid=\"alice-key\";alg=\"ed25519\";tag=\"a2a-request\"",
+      "Signature": "a2a=:WutR+rOMU0QV0YwSU9WkFcP6680qlWenD/5s9L0LJy0hmgpU3kpvWL4x/Lhu3O9Z5MGxUBc8/A5d3v4+uQaFBg==:"
+    },
+    "signatureBase": "\"@method\": POST\n\"@authority\": bob.example\n\"@path\": /a2a\n\"content-digest\": sha-256=:Of0lDMMbU5OcdOdEV2WrKkIrVEXvNt4IWCerfgiO468=:\n\"@signature-params\": (\"@method\" \"@authority\" \"@path\" \"content-digest\");created=1790000000;nonce=\"bm9uY2UtcmVxdWVzdC0wMDE\";keyid=\"alice-key\";alg=\"ed25519\";tag=\"a2a-request\""
+  },
+  "response": {
+    "status": 200,
+    "body": "{\"jsonrpc\":\"2.0\",\"id\":\"1\",\"result\":{\"task\":{\"id\":\"t-1\",\"status\":{\"state\":\"TASK_STATE_INPUT_REQUIRED\"}}}}",
+    "headers": {
+      "Content-Digest": "sha-256=:xwZRbO7rVS2cjDB78biuqhHTkL68SXaucSfsTR43j08=:",
+      "Signature-Input": "a2a=(\"@status\" \"content-digest\" \"signature-input\";req;key=\"a2a\" \"@method\";req \"@authority\";req \"@path\";req \"content-digest\";req);created=1790000001;nonce=\"bm9uY2UtcmVzcG9uc2UtMDE\";keyid=\"bob-key\";alg=\"ed25519\";tag=\"a2a-response\"",
+      "Signature": "a2a=:38A5yoVOSp/GQREKRfUxMkug7FIQfCTljG9RTgbwFX1oaDuCcnaGPEvJmrli4iol/93e3imKHmNL1I6r4x9VBg==:"
+    },
+    "signatureBase": "\"@status\": 200\n\"content-digest\": sha-256=:xwZRbO7rVS2cjDB78biuqhHTkL68SXaucSfsTR43j08=:\n\"signature-input\";req;key=\"a2a\": (\"@method\" \"@authority\" \"@path\" \"content-digest\");created=1790000000;nonce=\"bm9uY2UtcmVxdWVzdC0wMDE\";keyid=\"alice-key\";alg=\"ed25519\";tag=\"a2a-request\"\n\"@method\";req: POST\n\"@authority\";req: bob.example\n\"@path\";req: /a2a\n\"content-digest\";req: sha-256=:Of0lDMMbU5OcdOdEV2WrKkIrVEXvNt4IWCerfgiO468=:\n\"@signature-params\": (\"@status\" \"content-digest\" \"signature-input\";req;key=\"a2a\" \"@method\";req \"@authority\";req \"@path\";req \"content-digest\";req);created=1790000001;nonce=\"bm9uY2UtcmVzcG9uc2UtMDE\";keyid=\"bob-key\";alg=\"ed25519\";tag=\"a2a-response\""
+  },
+  "expectedOutcomes": [
+    {
+      "case": "request: valid",
+      "outcome": "accept"
+    },
+    {
+      "case": "request: body changed",
+      "outcome": "reject: body does not match digest"
+    },
+    {
+      "case": "request: forwarded to another agent",
+      "outcome": "reject: signed for another recipient"
+    },
+    {
+      "case": "request: 301 s old",
+      "outcome": "reject: stale"
+    },
+    {
+      "case": "request: 300 s old",
+      "outcome": "accept"
+    },
+    {
+      "case": "request: nonce seen before",
+      "outcome": "reject: replayed nonce"
+    },
+    {
+      "case": "response: valid",
+      "outcome": "accept"
+    },
+    {
+      "case": "response: answer to a different request",
+      "outcome": "reject: not an answer to this request"
+    },
+    {
+      "case": "response: signed by someone other than the agent asked",
+      "outcome": "reject: not an answer to this request"
+    },
+    {
+      "case": "response: body changed",
+      "outcome": "reject: body does not match digest"
+    }
+  ],
+  "forwardingDemo": {
+    "claim": "With the covered set (\"@method\" \"@path\" \"content-digest\"), a request Alice signed for mallory.example verifies unchanged at bob.example, which also trusts Alice.",
+    "signatureBase": "\"@method\": POST\n\"@path\": /a2a\n\"content-digest\": sha-256=:Of0lDMMbU5OcdOdEV2WrKkIrVEXvNt4IWCerfgiO468=:\n\"@signature-params\": (\"@method\" \"@path\" \"content-digest\");created=1790000000;nonce=\"bm9uY2UtZm9yLW1hbGxvcnk\";keyid=\"alice-key\"",
+    "signature": "BGvv7IcVL3PFc9UkHSRxAtfSX7jRREKJ8DgaIr+T6ssgsLntWfNJ//K4C0bF8Ln1Q+tvBEcIFr4lnGKcHWXOCQ==",
+    "verifiesAtBob": true
+  }
+}

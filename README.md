@@ -29,6 +29,8 @@ references/ai-in-the-loop.md     suggested replies and context, safely
 references/test-checklist.md     tests to write, one or more per protection
 scripts/a2a_sign.py              reference signer/verifier (Python, `cryptography`)
 scripts/a2a-sign.mjs             reference signer/verifier (Node.js, built-in crypto)
+scripts/rfc9421-a2a-vectors.mjs  the same properties on RFC 9421 HTTP Message Signatures, with test vectors
+upstream/                        draft contributions to the A2A specification
 ```
 
 ## Use it
