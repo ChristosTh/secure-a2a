@@ -5,6 +5,8 @@
 
      Everything below this comment is the body. -->
 
+**TL;DR:** With the covered set proposed in #1829, a signed request can be forwarded unchanged to a different agent and still verify. Responses aren't signed, and aren't bound to the request they answer. The fixes below use standard RFC 9421 features, keep proxy survival, and come with test vectors.
+
 ### Is your feature request related to a problem? Please describe.
 
 The message-signing proposal in #1829 (Ed25519 + RFC 9421, covered components `("@method" "@path" "content-digest")`) leaves three gaps. I found them while building Ed25519 signing of every request and response between two self-hosted A2A agents. All three can be closed with standard RFC 9421 features, and the fix keeps the proxy-survival property argued for in [this comment](https://github.com/a2aproject/A2A/issues/1829#issuecomment-4467406464).
