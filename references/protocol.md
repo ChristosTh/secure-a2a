@@ -33,13 +33,13 @@ In the agent card:
 
 ```json
 "capabilities": {"extensions": [{
-  "uri": "https://github.com/ChristosTh/secure-a2a/blob/main/references/signature-scheme.md",
+  "uri": "urn:a2a-sig:v1",
   "description": "Every request and response is signed with a2a-sig-v1 (Ed25519).",
   "required": true}]}
 ```
 
 Clients send `A2A-Extensions: <that URI>` on every request; the server echoes it in the response. The URI is only an
-identifier (it happens to point at the scheme's description). A breaking change to the scheme gets a new URI.
+identifier; it doesn't point anywhere. A breaking change to the scheme gets a new URI (e.g. `urn:a2a-sig:v2`).
 
 **Security rule: the header is a declaration, never a switch.** Verify the signature on every request whether or not
 `A2A-Extensions` is present, and never fall back to weaker authentication when it is missing. Otherwise an attacker
