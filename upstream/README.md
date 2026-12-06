@@ -20,9 +20,11 @@ The check reproduces RFC 9421 Appendix B.2.6 exactly before generating anything.
 
 ## Before posting
 
-1. Read all of #1829. It has 140+ comments, and only part of the thread was reviewed while these drafts were
-   written. Remove any point someone has already made and link to their comment instead.
-2. Push this repository, then replace the `<LINK …>` placeholders with links to the files on GitHub.
+1. Done on 2026-12-06: all 143 comments on #1829 were checked. Nobody raises our three points. One comment argues
+   for leaving out `@authority` so signatures survive proxies; the draft answers that. Note that no A2A maintainer
+   has commented on #1829, and it has been quiet since 2026-08-08. If it gets no reply within a couple of weeks,
+   open a separate, short issue about the forwarding attack and link both threads.
+2. Done: links point to `main` of this repository. Check that they open before posting.
 3. Post #1829 first. The #1988 comment refers to it.
 4. Next steps, if the threads respond: open a PR with the extension text, then consider an experimental extension
    for human-approved personal agents (see the extension governance process at
@@ -33,7 +35,7 @@ The check reproduces RFC 9421 Appendix B.2.6 exactly before generating anything.
 | `a2a-sig-v1` line | RFC 9421 profile |
 |---|---|
 | method, path | `"@method"`, `"@path"` |
-| recipient fingerprint | `"@authority"`, which the verifier compares with its own name |
+| recipient fingerprint | covered `A2A-Recipient` header (recipient's agent URL); the verifier uses its own URL when rebuilding the base. Not `@authority`, which proxies may rewrite |
 | timestamp, nonce | `created`, `nonce` parameters |
 | body sha256 | `"content-digest"` (RFC 9530) |
 | `RESPONSE` + request nonce | response signature covering `"signature-input";req` and other request components |

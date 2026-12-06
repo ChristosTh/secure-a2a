@@ -16,7 +16,7 @@ Suggested additions to the epic:
    - cap the response size and the timeout of every push;
    - bound retries (e.g. at most 2, ~60 s apart);
    - keep `GetTask` polling working as the fallback, so a failed push never loses the result.
-4. Push authenticity: this follows from the message-signing work in #1829. If pushes are signed like any other request, and that signature covers `@authority` so it is bound to the recipient, the receiving webhook can verify the push with the key it already trusts. There's then no separate per-config secret to distribute or leak through Get/List (#1681).
+4. Push authenticity: this follows from the message-signing work in #1829. If pushes are signed like any other request, and the signature is bound to the recipient (the `A2A-Recipient` header proposed there), the receiving webhook can verify the push with the key it already trusts. There's then no separate per-config secret to distribute or leak through Get/List (#1681).
 
 One more receiver-side rule that has been useful: accept a push only for a task the receiver **itself created with that same peer**, and answer "task not found" otherwise. Process it exactly like a polled result, idempotently, so a later poll can't produce a duplicate.
 

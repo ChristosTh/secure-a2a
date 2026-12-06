@@ -24,6 +24,32 @@ body and keeps no access log.
 - Missing header = 0.3. Unknown version → JSON-RPC error with `data.supportedVersions`. Keep one internal shape and
   convert at the edges. A client can speak 1.0 and retry once with 0.3 on "method not found" or the version error.
 
+## Declaring the signature scheme as an A2A extension
+
+A2A has a standard way to say "this agent needs something beyond the core protocol": **extensions**. Declaring
+`a2a-sig-v1` as one makes the agent spec-conformant and tells any client up front what it must do.
+
+In the agent card:
+
+```json
+"capabilities": {"extensions": [{
+  "uri": "https://github.com/ChristosTh/secure-a2a/blob/main/references/signature-scheme.md",
+  "description": "Every request and response is signed with a2a-sig-v1 (Ed25519).",
+  "required": true}]}
+```
+
+Clients send `A2A-Extensions: <that URI>` on every request; the server echoes it in the response. The URI is only an
+identifier (it happens to point at the scheme's description). A breaking change to the scheme gets a new URI.
+
+**Security rule: the header is a declaration, never a switch.** Verify the signature on every request whether or not
+`A2A-Extensions` is present, and never fall back to weaker authentication when it is missing. Otherwise an attacker
+just leaves the header out (a downgrade). The header is not signed, and it doesn't need to be for the same reason.
+
+**Rolling it out between two live agents:** publish the card with `"required": false`, update both agents to send
+the header, then switch to `"required": true`. With `true`, a request that doesn't activate the extension is rejected
+with a JSON-RPC error, as the A2A extensions guide recommends. That's an extra check after signature verification,
+not a replacement for it.
+
 ## A request that waits for a human
 
 ```json

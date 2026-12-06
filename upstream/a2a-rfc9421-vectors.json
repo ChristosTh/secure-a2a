@@ -1,5 +1,5 @@
 {
-  "description": "A2A message signing on RFC 9421 + Ed25519 with recipient binding, signed responses and request-response binding. Published test keys only; never use them for a real agent.",
+  "description": "A2A message signing on RFC 9421 + Ed25519 with recipient binding (covered A2A-Recipient header), signed responses and request-response binding. Published test keys only; never use them for a real agent.",
   "keys": {
     "alice-key": {
       "note": "RFC 9421 B.1.4 test-key-ed25519",
@@ -16,25 +16,26 @@
   },
   "request": {
     "method": "POST",
-    "authority": "bob.example",
+    "host": "bob.example",
     "path": "/a2a",
     "body": "{\"jsonrpc\":\"2.0\",\"id\":\"1\",\"method\":\"SendMessage\",\"params\":{\"message\":{\"messageId\":\"m-1\",\"role\":\"ROLE_USER\",\"parts\":[{\"text\":\"Please cancel Friday.\"}]}}}",
     "headers": {
+      "A2A-Recipient": "https://bob.example/a2a",
       "Content-Digest": "sha-256=:Of0lDMMbU5OcdOdEV2WrKkIrVEXvNt4IWCerfgiO468=:",
-      "Signature-Input": "a2a=(\"@method\" \"@authority\" \"@path\" \"content-digest\");created=1790000000;nonce=\"bm9uY2UtcmVxdWVzdC0wMDE\";keyid=\"alice-key\";alg=\"ed25519\";tag=\"a2a-request\"",
-      "Signature": "a2a=:WutR+rOMU0QV0YwSU9WkFcP6680qlWenD/5s9L0LJy0hmgpU3kpvWL4x/Lhu3O9Z5MGxUBc8/A5d3v4+uQaFBg==:"
+      "Signature-Input": "a2a=(\"@method\" \"@path\" \"content-digest\" \"a2a-recipient\");created=1790000000;nonce=\"bm9uY2UtcmVxdWVzdC0wMDE\";keyid=\"alice-key\";alg=\"ed25519\";tag=\"a2a-request\"",
+      "Signature": "a2a=:B6dzO5c8LZ6uWKYnXPdKGHHwUhu3ygYDnK5/05ORvPxGD9ZBYOP5AEP8R5Mr1awOCODqw9kANqjXRCaxnTwGCw==:"
     },
-    "signatureBase": "\"@method\": POST\n\"@authority\": bob.example\n\"@path\": /a2a\n\"content-digest\": sha-256=:Of0lDMMbU5OcdOdEV2WrKkIrVEXvNt4IWCerfgiO468=:\n\"@signature-params\": (\"@method\" \"@authority\" \"@path\" \"content-digest\");created=1790000000;nonce=\"bm9uY2UtcmVxdWVzdC0wMDE\";keyid=\"alice-key\";alg=\"ed25519\";tag=\"a2a-request\""
+    "signatureBase": "\"@method\": POST\n\"@path\": /a2a\n\"content-digest\": sha-256=:Of0lDMMbU5OcdOdEV2WrKkIrVEXvNt4IWCerfgiO468=:\n\"a2a-recipient\": https://bob.example/a2a\n\"@signature-params\": (\"@method\" \"@path\" \"content-digest\" \"a2a-recipient\");created=1790000000;nonce=\"bm9uY2UtcmVxdWVzdC0wMDE\";keyid=\"alice-key\";alg=\"ed25519\";tag=\"a2a-request\""
   },
   "response": {
     "status": 200,
     "body": "{\"jsonrpc\":\"2.0\",\"id\":\"1\",\"result\":{\"task\":{\"id\":\"t-1\",\"status\":{\"state\":\"TASK_STATE_INPUT_REQUIRED\"}}}}",
     "headers": {
       "Content-Digest": "sha-256=:xwZRbO7rVS2cjDB78biuqhHTkL68SXaucSfsTR43j08=:",
-      "Signature-Input": "a2a=(\"@status\" \"content-digest\" \"signature-input\";req;key=\"a2a\" \"@method\";req \"@authority\";req \"@path\";req \"content-digest\";req);created=1790000001;nonce=\"bm9uY2UtcmVzcG9uc2UtMDE\";keyid=\"bob-key\";alg=\"ed25519\";tag=\"a2a-response\"",
-      "Signature": "a2a=:38A5yoVOSp/GQREKRfUxMkug7FIQfCTljG9RTgbwFX1oaDuCcnaGPEvJmrli4iol/93e3imKHmNL1I6r4x9VBg==:"
+      "Signature-Input": "a2a=(\"@status\" \"content-digest\" \"signature-input\";req;key=\"a2a\" \"@method\";req \"@path\";req \"content-digest\";req \"a2a-recipient\";req);created=1790000001;nonce=\"bm9uY2UtcmVzcG9uc2UtMDE\";keyid=\"bob-key\";alg=\"ed25519\";tag=\"a2a-response\"",
+      "Signature": "a2a=:/E1dtkEjp0FTuh5AP5UpujdYGN12sy+rDQvLkmBEpvP8adOUoA0TSIqe7f8MZTCLrvuMHKSDFc33nF8VZBXHAg==:"
     },
-    "signatureBase": "\"@status\": 200\n\"content-digest\": sha-256=:xwZRbO7rVS2cjDB78biuqhHTkL68SXaucSfsTR43j08=:\n\"signature-input\";req;key=\"a2a\": (\"@method\" \"@authority\" \"@path\" \"content-digest\");created=1790000000;nonce=\"bm9uY2UtcmVxdWVzdC0wMDE\";keyid=\"alice-key\";alg=\"ed25519\";tag=\"a2a-request\"\n\"@method\";req: POST\n\"@authority\";req: bob.example\n\"@path\";req: /a2a\n\"content-digest\";req: sha-256=:Of0lDMMbU5OcdOdEV2WrKkIrVEXvNt4IWCerfgiO468=:\n\"@signature-params\": (\"@status\" \"content-digest\" \"signature-input\";req;key=\"a2a\" \"@method\";req \"@authority\";req \"@path\";req \"content-digest\";req);created=1790000001;nonce=\"bm9uY2UtcmVzcG9uc2UtMDE\";keyid=\"bob-key\";alg=\"ed25519\";tag=\"a2a-response\""
+    "signatureBase": "\"@status\": 200\n\"content-digest\": sha-256=:xwZRbO7rVS2cjDB78biuqhHTkL68SXaucSfsTR43j08=:\n\"signature-input\";req;key=\"a2a\": (\"@method\" \"@path\" \"content-digest\" \"a2a-recipient\");created=1790000000;nonce=\"bm9uY2UtcmVxdWVzdC0wMDE\";keyid=\"alice-key\";alg=\"ed25519\";tag=\"a2a-request\"\n\"@method\";req: POST\n\"@path\";req: /a2a\n\"content-digest\";req: sha-256=:Of0lDMMbU5OcdOdEV2WrKkIrVEXvNt4IWCerfgiO468=:\n\"a2a-recipient\";req: https://bob.example/a2a\n\"@signature-params\": (\"@status\" \"content-digest\" \"signature-input\";req;key=\"a2a\" \"@method\";req \"@path\";req \"content-digest\";req \"a2a-recipient\";req);created=1790000001;nonce=\"bm9uY2UtcmVzcG9uc2UtMDE\";keyid=\"bob-key\";alg=\"ed25519\";tag=\"a2a-response\""
   },
   "expectedOutcomes": [
     {
@@ -42,20 +43,28 @@
       "outcome": "accept"
     },
     {
+      "case": "request: Host rewritten by a reverse proxy",
+      "outcome": "accept"
+    },
+    {
       "case": "request: body changed",
       "outcome": "reject: body does not match digest"
     },
     {
-      "case": "request: forwarded to another agent",
+      "case": "request: signed for another agent, forwarded unchanged",
       "outcome": "reject: signed for another recipient"
     },
     {
-      "case": "request: 301 s old",
-      "outcome": "reject: stale"
+      "case": "request: forwarded with A2A-Recipient rewritten",
+      "outcome": "reject: bad signature"
     },
     {
       "case": "request: 300 s old",
       "outcome": "accept"
+    },
+    {
+      "case": "request: 301 s old",
+      "outcome": "reject: stale"
     },
     {
       "case": "request: nonce seen before",
@@ -76,6 +85,10 @@
     {
       "case": "response: body changed",
       "outcome": "reject: body does not match digest"
+    },
+    {
+      "case": "response: a request signature passed off as a response",
+      "outcome": "reject: not a response signature"
     }
   ],
   "forwardingDemo": {

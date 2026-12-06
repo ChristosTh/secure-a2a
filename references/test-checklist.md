@@ -32,6 +32,9 @@ they *receive*, not only on what they return.
 
 ## Server input
 
+- [ ] A validly signed request **without** the `A2A-Extensions` header is still fully verified, and an unsigned request
+      **with** the header still gets 401: the header never switches checks on or off. With `required: true`, a signed
+      request that doesn't activate the extension gets a clean JSON-RPC error.
 - [ ] The agent card is served only to a signed request from a known peer (404 otherwise), and lists only that peer's
       skills.
 - [ ] A skill the peer isn't allowed to use is refused.

@@ -77,6 +77,7 @@ Owners usually want help: a suggested reply, or the ability to ask their assista
 - [ ] Signature test vector passes on both sides (`python scripts/a2a_sign.py --selftest`).
 - [ ] Unsigned, wrongly signed, stale and replayed requests all get the same generic 401; no notification fires.
 - [ ] The agent card / discovery document is only served to signed requests from known peers.
+- [ ] The signature scheme is declared as an A2A extension in the agent card; a missing `A2A-Extensions` header never weakens the signature checks.
 - [ ] Reverse proxy exposes only the A2A paths, with a body cap and no access log.
 - [ ] Every inbound request needs an owner tap; every outbound message shows exact text before sending.
 - [ ] Inbound text is wrapped, neutralised and capped wherever it is shown or stored; it can't trigger actions.

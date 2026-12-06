@@ -1,7 +1,8 @@
 # Signature scheme `a2a-sig-v1`
 
 A2A deliberately leaves authentication to the implementer. This scheme gives both directions strong, per-message
-authentication with only **public** keys exchanged. Reference code: `scripts/a2a_sign.py`, `scripts/a2a-sign.mjs`
+authentication with only **public** keys exchanged. Declare it in the agent card as an A2A extension (see
+`protocol.md`). Reference code: `scripts/a2a_sign.py`, `scripts/a2a-sign.mjs`
 (both pass the test vector below).
 
 ## Keys and fingerprints
