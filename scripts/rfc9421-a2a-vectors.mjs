@@ -37,15 +37,13 @@ const contentDigest = (body) => `sha-256=:${crypto.createHash("sha256").update(b
 
 // ---------- keys (published test keys only) ----------
 
-// RFC 9421 Appendix B.1.4 test-key-ed25519 -> used as Alice.
-const ALICE = crypto.createPrivateKey(
-  "-----BEGIN PRIVATE KEY-----\nMC4CAQAwBQYDK2VwBCIEIJ+DYvh6SEqVTm50DFtMDoQikTmiCqirVv9mWG9qfSnF\n-----END PRIVATE KEY-----\n");
+const fromSeed = (seed) => crypto.createPrivateKey({
+  key: Buffer.concat([Buffer.from("302e020100300506032b657004220420", "hex"), seed]), format: "der", type: "pkcs8" });
+// RFC 9421 Appendix B.1.4 test-key-ed25519 (published in the RFC; its JWK "d" value, as hex) -> used as Alice.
+const ALICE = fromSeed(Buffer.from("9f8362f87a484a954e6e740c5b4c0e84229139a20aa8ab56ff66586f6a7d29c5", "hex"));
 // Seed of 32 bytes 0x01 (the a2a-sig-v1 test key in references/signature-scheme.md) -> used as Bob.
-const fromSeed = (byte) => crypto.createPrivateKey({
-  key: Buffer.concat([Buffer.from("302e020100300506032b657004220420", "hex"), Buffer.alloc(32, byte)]),
-  format: "der", type: "pkcs8" });
-const BOB = fromSeed(1);
-const MALLORY = fromSeed(2);
+const BOB = fromSeed(Buffer.alloc(32, 1));
+const MALLORY = fromSeed(Buffer.alloc(32, 2));
 const pubB64 = (k) => crypto.createPublicKey(k).export({ format: "der", type: "spki" }).subarray(12).toString("base64");
 
 // ---------- 1. reproduce RFC 9421 B.2.6 ----------
